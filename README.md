@@ -1,6 +1,8 @@
 # Closure Call
 
-Weather-driven facility decisions and notification, built at Hack Midwest 2026.
+Weather-driven facility decisions and notification, built at Hack Midwest 2026. Won 1st place for Best Corporate Hybrid Team.
+
+**[Try the live demo](https://lbeenc.github.io/Closure-Call/)** (runs in the browser on mock scenarios; see [Hosted demo](#hosted-demo)).
 
 When severe weather threatens a federal facility, someone has to decide whether to open, delay, send people home, or close, and then tell every affected employee before they leave the house. Closure Call puts everything that decision needs in one place, recommends a posture, drafts the notification, and keeps a record of what was known and what was decided.
 
@@ -87,6 +89,18 @@ Details, data sources, the crash analysis behind the matching, and rebuild steps
 | Exports | jsPDF and ExcelJS |
 | API docs | OpenAPI and Swagger UI |
 | Design | Figma Make prototype |
+
+## Hosted demo
+
+A static demo build runs entirely in the browser, with no ASP.NET server, agent server, or AWS key. It opens on the mock scenarios, answers the agent team's questions from each scenario's rule checks instead of calling Amazon Bedrock, and keeps the hash-chained decision log in the browser's local storage. The code is in `bbna-hackmw26.client/src/demo`, and `.github/workflows/demo-pages.yml` publishes it to GitHub Pages.
+
+To build it locally:
+
+```bash
+cd bbna-hackmw26.client
+VITE_DEMO_MODE=true npm run build
+npx vite preview
+```
 
 ## Running locally
 

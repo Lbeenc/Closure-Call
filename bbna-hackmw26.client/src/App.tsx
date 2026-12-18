@@ -7,6 +7,7 @@ import { DecisionRecordPage } from './pages/DecisionRecord';
 import { NotificationsPage } from './pages/Notifications';
 import { SituationPage } from './pages/Situation';
 import { ThresholdsPage } from './pages/Thresholds';
+import { DEFAULT_SCENARIO, DEMO_MODE } from './demo';
 
 const TABS = [
     { id: 'situation', label: 'Situation' },
@@ -27,7 +28,8 @@ function tabFromHash(): Tab {
 
 function App() {
     const [tab, setTab] = useState<Tab>(tabFromHash);
-    const [source, setSource] = useState(LIVE);
+    // The hosted demo has no live feeds, so it opens on a mock scenario.
+    const [source, setSource] = useState(DEMO_MODE ? DEFAULT_SCENARIO : LIVE);
     const scenario = source === LIVE ? undefined : source;
     const [reloads, setReloads] = useState(0);
     const [situation, setSituation] = useState<Situation>();
@@ -230,7 +232,7 @@ function App() {
                 <label className="scenario">
                     <span><i className={`dot ${scenario ? 'warn' : 'ok'}`} />{scenario ? 'Mock scenario' : 'Live feeds'}</span>
                     <select value={source} onChange={e => changeSource(e.target.value)}>
-                        <option value={LIVE}>Live NWS feeds</option>
+                        {!DEMO_MODE && <option value={LIVE}>Live NWS feeds</option>}
                         {situation.scenarios.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
                     </select>
                 </label>
@@ -239,6 +241,7 @@ function App() {
             <div className="layout">
                 <Sidebar situation={situation} decision={decision} />
                 <main>
+                    {DEMO_MODE && <DemoBanner />}
                     {error && <p className="banner tone-danger"><Icon name="alert" />{error} Showing the last data received.</p>}
                     {tab === 'situation' && (
                         <SituationPage
@@ -277,6 +280,21 @@ function App() {
                 </main>
             </div>
         </div>
+    );
+}
+
+// Explains what the hosted demo runs on, so no one mistakes it for live data.
+function DemoBanner() {
+    return (
+        <p className="banner tone-info demo-banner">
+            <Icon name="alert" />
+            <span>
+                <strong>Hosted demo.</strong> Pick a scenario at the top right. Weather is mock data, the agent team's answers
+                are built from each scenario's rule checks instead of calling Amazon Bedrock, and decisions are saved only in
+                your browser. The full app uses live NWS feeds and a Strands agent team.{' '}
+                <a href="https://github.com/ddgroleau/bbna-hackmw26" target="_blank" rel="noreferrer">Source on GitHub</a>
+            </span>
+        </p>
     );
 }
 
