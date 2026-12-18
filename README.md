@@ -2,7 +2,7 @@
 
 Weather-driven facility decisions and notification, built at Hack Midwest 2026. Won 1st place for Best Corporate Hybrid Team.
 
-**[Try the live demo](https://lbeenc.github.io/closure-call/)** (runs in the browser on mock scenarios; see [Hosted demo](#hosted-demo)).
+**[Try the live demo](https://lbeenc.github.io/Closure-Call/)** (runs in the browser on mock scenarios; see [Hosted demo](#hosted-demo)).
 
 When severe weather threatens a federal facility, someone has to decide whether to open, delay, send people home, or close, and then tell every affected employee before they leave the house. Closure Call puts everything that decision needs in one place, recommends a posture, drafts the notification, and keeps a record of what was known and what was decided.
 
