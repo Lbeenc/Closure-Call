@@ -295,3 +295,7 @@ textarea { display: block; width: 100%; padding: 18px; border: 1px solid var(--l
   .source-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .rec-actions { flex-wrap: wrap; }
 }
+
+/* Hosted demo notice (src/demo) */
+.banner.demo-banner { font-weight: 400; line-height: 1.5; }
+.banner.demo-banner a { color: inherit; font-weight: 600; }

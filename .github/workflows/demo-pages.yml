@@ -1,0 +1,52 @@
+# Builds the client in demo mode (no servers or AWS keys; see bbna-hackmw26.client/src/demo)
+# and publishes it to GitHub Pages. Enable Pages with "GitHub Actions" as the source first.
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bbna-hackmw26.client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: bbna-hackmw26.client/package-lock.json
+      - run: npm ci
+      - name: Build in demo mode
+        run: npm run build
+        env:
+          VITE_DEMO_MODE: "true"
+          # A custom domain serves the site from its root; github.io serves it under the repository name.
+          VITE_BASE: ${{ vars.DEMO_BASE_PATH || format('/{0}/', github.event.repository.name) }}
+      - run: cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: bbna-hackmw26.client/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

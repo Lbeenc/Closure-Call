@@ -17,29 +17,38 @@ const certificateName = "bbna-hackmw26.client";
 const certFilePath = path.join(baseFolder, `${certificateName}.pem`);
 const keyFilePath = path.join(baseFolder, `${certificateName}.key`);
 
-if (!fs.existsSync(baseFolder)) {
-  fs.mkdirSync(baseFolder, { recursive: true });
-}
-
-if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
-  if (
-    0 !==
-    child_process.spawnSync(
-      "dotnet",
-      [
-        "dev-certs",
-        "https",
-        "--export-path",
-        certFilePath,
-        "--format",
-        "Pem",
-        "--no-password",
-      ],
-      { stdio: "inherit" },
-    ).status
-  ) {
-    throw new Error("Could not create certificate.");
+// The dev server serves HTTPS with the ASP.NET development certificate. A build (such as the
+// hosted demo) needs neither the certificate nor the .NET SDK, so this only runs for `vite` (serve).
+function devHttps() {
+  if (!fs.existsSync(baseFolder)) {
+    fs.mkdirSync(baseFolder, { recursive: true });
   }
+
+  if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
+    if (
+      0 !==
+      child_process.spawnSync(
+        "dotnet",
+        [
+          "dev-certs",
+          "https",
+          "--export-path",
+          certFilePath,
+          "--format",
+          "Pem",
+          "--no-password",
+        ],
+        { stdio: "inherit" },
+      ).status
+    ) {
+      throw new Error("Could not create certificate.");
+    }
+  }
+
+  return {
+    key: fs.readFileSync(keyFilePath),
+    cert: fs.readFileSync(certFilePath),
+  };
 }
 
 const target = env.ASPNETCORE_HTTPS_PORT
@@ -77,7 +86,9 @@ function apiPlugin() {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
+  // The hosted demo is served from a subpath (e.g. /bbna-hackmw26/ on GitHub Pages).
+  base: env.VITE_BASE || "/",
   plugins: [plugin(), apiPlugin()],
   resolve: {
     alias: {
@@ -96,9 +107,6 @@ export default defineConfig({
       },
     },
     port: parseInt(env.DEV_SERVER_PORT || "55630"),
-    https: {
-      key: fs.readFileSync(keyFilePath),
-      cert: fs.readFileSync(certFilePath),
-    },
+    https: command === "serve" && !isPreview ? devHttps() : undefined,
   },
-});
+}));

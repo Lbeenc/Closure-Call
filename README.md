@@ -88,6 +88,18 @@ Details, data sources, the crash analysis behind the matching, and rebuild steps
 | API docs | OpenAPI and Swagger UI |
 | Design | Figma Make prototype |
 
+## Hosted demo
+
+A static demo build runs entirely in the browser, with no ASP.NET server, agent server, or AWS key. It opens on the mock scenarios, answers the agent team's questions from each scenario's rule checks instead of calling Amazon Bedrock, and keeps the hash-chained decision log in the browser's local storage. The code is in `bbna-hackmw26.client/src/demo`, and `.github/workflows/demo-pages.yml` publishes it to GitHub Pages.
+
+To build it locally:
+
+```bash
+cd bbna-hackmw26.client
+VITE_DEMO_MODE=true npm run build
+npx vite preview
+```
+
 ## Running locally
 
 You need the .NET 10 SDK, Node.js 22 or later, and an Amazon Bedrock API key.
